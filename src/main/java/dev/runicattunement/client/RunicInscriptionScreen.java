@@ -1152,7 +1152,8 @@ public final class RunicInscriptionScreen extends class_465<RunicInscriptionScre
          class_1799 target = ((RunicInscriptionScreenHandler)this.field_2797).getEquipmentStack();
          if (enchantment != null && definition != null && !target.method_7960()) {
             int next = class_1890.method_8225(enchantment, target) + 1;
-            return ((RunicInscriptionScreenHandler)this.field_2797).getAttunementExperienceCost(definition, next);
+            RunicInscriptionScreenHandler handler = (RunicInscriptionScreenHandler)this.field_2797;
+            return handler.hasAttunementLevel(definition, next) ? handler.getAttunementExperienceCost(definition, next) : 0;
          } else {
             return 0;
          }

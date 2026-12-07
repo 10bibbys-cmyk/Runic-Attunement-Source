@@ -196,7 +196,12 @@ public final class RunicRefinedClassicUi {
       return call("enchants", var0);
    }
 
+   private static boolean maximum(Object screen) {
+      return Boolean.TRUE.equals(call("isSelectedMaxLevel", screen));
+   }
+
    private static List<?> costs(Object var0, boolean var1) {
+      if (!var1 && maximum(var0)) return List.of();
       List var2 = call("costs", var0, var1);
       if (!var2.isEmpty()) {
          return var2;
@@ -617,7 +622,7 @@ public final class RunicRefinedClassicUi {
       centerBox(var1, var2, "INSCRIBED RUNES", var3 + 35, var4 + 220, 178, 18, -3563153);
       Map<?, Integer> var8 = var7 ? enchants(var5) : Map.of();
       int var9 = 0;
-      int var10 = Math.max(0, num(get(call("state", var0), "installedScroll")));
+      int var10 = Math.min(Math.max(0, var8.size() - 6), Math.max(0, num(get(call("state", var0), "installedScroll"))));
       if (var8.isEmpty()) {
          centerBox(var1, var2, var7 ? "No enchantments" : "Insert equipment", var3 + 38, var4 + 247, 168, 20, -8945783);
       }
@@ -651,10 +656,12 @@ public final class RunicRefinedClassicUi {
       boolean var7 = !empty(var5);
       boolean var8 = var7 && var6 != null;
       int var9 = var8 ? num(call("level", var0)) : 0;
+      boolean maxed = var8 && maximum(var0);
+      boolean charging = Boolean.TRUE.equals(call("charging", var0));
       centerBox(
          var1,
          var2,
-         var8 ? "LEVEL  " + (var9 > 0 ? roman(var9) : "—") + "  →  " + roman(var9 + 1) : "LEVEL  —  →  —",
+         maxed ? "LEVEL " + roman(var9) + " — MAXIMUM" : var8 ? "LEVEL  " + (var9 > 0 ? roman(var9) : "—") + "  →  " + roman(var9 + 1) : "LEVEL  —  →  —",
          var3 + 249,
          var4 + 105,
          172,
@@ -663,11 +670,17 @@ public final class RunicRefinedClassicUi {
       );
       centerBox(var1, var2, "MATERIAL COSTS", var3 + 249, var4 + 121, 172, 13, -3563153);
       safely(var0, "attunement-material-items", () -> drawCosts(var0, var1, var2, var3 + 262, var4 + 139, false));
-      centerBox(var1, var2, var8 ? "XP: " + xp(var0, false) : "XP: —", var3 + 249, var4 + 195, 172, 11, var8 ? -3563153 : -8945783);
-      boolean var10 = var8 && allowed(var0, false);
-      boolean var11 = var8 && var9 > 0;
+      centerBox(var1, var2, var8 && !maxed ? "XP: " + xp(var0, false) : "XP: —", var3 + 249, var4 + 195, 172, 11, var8 && !maxed ? -3563153 : -8945783);
+      boolean eligible = var8 && !maxed && allowed(var0, false);
+      boolean var10 = eligible && !charging;
+      boolean var11 = var8 && var9 > 0 && !charging && num(call("index", var0, var6)) >= 0
+         && dev.runicattunement.unravel.RunicUnravelRuntime.canUnravel(call("handler", var0), var6);
+      if (!eligible && !maxed && var8 && !charging) {
+         String reason = call("attunementReason", var0);
+         centerBox(var1, var2, fitPixels(var2, reason == null ? "" : reason, 168), var3 + 249, var4 + 207, 172, 11, -2912890);
+      }
       button(var1, var2, "UNRAVEL", var3 + 248, var4 + 221, 83, 20, var11, hover(var0, 248, 221, 83, 20), -5995835);
-      button(var1, var2, "ATTUNE", var3 + 336, var4 + 221, 83, 20, var10, hover(var0, 336, 221, 83, 20), -3562899);
+      button(var1, var2, maxed ? "MAX LEVEL" : "ATTUNE", var3 + 336, var4 + 221, 83, 20, var10, hover(var0, 336, 221, 83, 20), -3562899);
    }
 
    private static void drawAttunementCatalogue(Object var0, class_332 var1, class_327 var2, int var3, int var4) {
@@ -696,7 +709,9 @@ public final class RunicRefinedClassicUi {
             fill(var1, var3 + 455, var11, 177, 16, -12300711);
          }
 
-         text(var1, var2, fitPixels(var2, nice(var10), 131), var3 + 459, var11 + 4, var12 ? -929372 : -7695202);
+         boolean maxed = Boolean.TRUE.equals(call("isMaxLevel", var0, var10));
+          text(var1, var2, fitPixels(var2, nice(var10), maxed ? 104 : 131), var3 + 459, var11 + 4, var12 ? -929372 : -7695202);
+          if (maxed) text(var1, var2, "MAX", var3 + 568, var11 + 4, -7748193);
          badge(var1, var2, "i", var3 + 594, var11 + 1, 15, 15, -7155500);
          badge(var1, var2, roman(tier(var0, var10)), var3 + 613, var11 + 1, 19, 15, tier(var0, var10) == 3 ? -1918856 : -4021526);
          if (var12) {
@@ -823,6 +838,10 @@ public final class RunicRefinedClassicUi {
       // is open, do not draw them behind the modal, where they can show
       // through even when the panel itself uses a high Z offset.
       if (infoPopupOpen(var0)) return;
+      if (!var5 && maximum(var0)) {
+         centerBox(var1, var2, "Fully attuned", var3 - 14, var4 + 12, 176, 18, -7748193);
+         return;
+      }
       List var6 = costs(var0, var5);
       if (var6.isEmpty()) {
          boolean var21 = var5 && (!selectedTransfer(var0).isEmpty() || !selectedCurses(var0).isEmpty());
@@ -1224,7 +1243,7 @@ public final class RunicRefinedClassicUi {
                } else {
                   if (inside(var8, var10, 40, 244, 166, 103)) {
                      Map var17 = enchants(equipment(var0));
-                     int var18 = num(get(call("state", var0), "installedScroll"));
+                     int var18 = Math.min(Math.max(0, var17.size() - 6), Math.max(0, num(get(call("state", var0), "installedScroll"))));
                      int var19 = (int)((var10 - 244.0) / 17.0) + var18;
                      int var20 = 0;
 

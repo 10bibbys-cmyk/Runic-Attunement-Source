@@ -180,7 +180,23 @@ public final class RunicInscriptionScreenHandler extends class_1703 {
       );
    }
 
+   public boolean hasAttunementLevel(EnchantmentDefinition definition, int targetLevel) {
+      if (definition == null || targetLevel < 1 || definition.level(targetLevel).isEmpty()) return false;
+      class_1887 enchantment = (class_1887)class_7923.field_41176.method_17966(definition.enchantmentId()).orElse(null);
+      return enchantment != null && targetLevel <= enchantment.method_8183();
+   }
+
+   public boolean isAttunementMaximum(class_2960 id) {
+      if (id == null || this.getEquipmentStack().method_7960()) return false;
+      EnchantmentDefinition definition = this.getDefinition(id);
+      class_1887 enchantment = (class_1887)class_7923.field_41176.method_17966(id).orElse(null);
+      if (definition == null || enchantment == null) return false;
+      int current = class_1890.method_8225(enchantment, this.getEquipmentStack());
+      return current > 0 && !this.hasAttunementLevel(definition, current + 1);
+   }
+
    public List<IngredientCost> getClientCosts(EnchantmentDefinition definition, int targetLevel) {
+      if (!this.hasAttunementLevel(definition, targetLevel)) return List.of();
       List<IngredientCost> costs = new ArrayList<>();
       costs.addAll(this.data.universalCosts().getOrDefault(targetLevel, List.of()));
       definition.level(targetLevel).ifPresent(level -> costs.addAll(level.ingredients()));

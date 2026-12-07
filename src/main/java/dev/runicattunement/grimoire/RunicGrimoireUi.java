@@ -390,11 +390,13 @@ public final class RunicGrimoireUi {
    }
 
    private static List<?> costs(Object var0, boolean var1) {
+      if (!var1 && isSelectedMaxLevel(var0)) return List.of();
       Object var2 = call(var0, var1 ? "currentTransmutationCosts" : "currentAttunementCosts");
       return var2 instanceof List ? (List)var2 : List.of();
    }
 
    private static int xp(Object var0, boolean var1) {
+      if (!var1 && isSelectedMaxLevel(var0)) return 0;
       return num(call(var0, var1 ? "currentTransmutationExperienceCost" : "currentAttunementExperienceCost"));
    }
 
@@ -643,20 +645,18 @@ public final class RunicGrimoireUi {
       }
    }
 
-   private static boolean isSelectedMaxLevel(Object var0) {
-      Object var1 = current(var0);
-      if (var1 == null) {
-         return false;
-      }
+   private static boolean isSelectedMaxLevel(Object screen) {
+      return isMaxLevel(screen, current(screen));
+   }
 
-      int var2 = level(var0);
-      if (var2 <= 0) {
-         return false;
-      }
+   private static boolean isMaxLevel(Object screen, Object id) {
+      return handler(screen) instanceof dev.runicattunement.screen.RunicInscriptionScreenHandler h
+         && id instanceof class_2960 enchantmentId && h.isAttunementMaximum(enchantmentId);
+   }
 
-      Object var3 = call(handler(var0), "getDefinition", var1);
-      int var4 = var3 == null ? 0 : num(call(var3, "highestConfiguredLevel"));
-      return var4 > 0 && var2 >= var4;
+   private static String attunementReason(Object screen) {
+      Object reason = call(call(screen, "eligibility"), "reason");
+      return reason instanceof class_2561 text ? text.getString() : "";
    }
 
    private static void backgroundCommon(Object var0, class_332 var1) {
@@ -722,7 +722,7 @@ public final class RunicGrimoireUi {
       }
 
       if (var7.isEmpty()) {
-         text(var1, var2, "No additional materials", var3, var4, -5986902);
+         text(var1, var2, !var6 && isSelectedMaxLevel(var0) ? "Maximum level" : "No additional materials", var3, var4, -5986902);
       }
 
       scrollBar(var1, var3 + 165, var4, var5 * 14, var7.size(), var5, var9);
@@ -742,7 +742,7 @@ public final class RunicGrimoireUi {
       }
 
       bigText(var1, var2, truncate(naturalName(var6, 0), 27), var3 + 107, var4 + 229, var6 == null ? -5986902 : -1721994, 1.1F);
-      bigText(var1, var2, "MATERIALS", var3 + 107, var4 + 248, -4021647, 0.98F);
+      bigText(var1, var2, isSelectedMaxLevel(var0) ? "MAX LEVEL" : "MATERIALS", var3 + 107, var4 + 248, -4021647, 0.98F);
       costGrid(var0, var1, var2, var3 + 22, var4 + 266, 2, false);
       boolean var10 = var8 && var6 != null && var7 > 0 && RunicUnravelRuntime.canUnravel(handler(var0), var6);
       String var11 = var10 ? estimateRefund(var0, var7) : "Not available";
@@ -750,7 +750,7 @@ public final class RunicGrimoireUi {
       button(
          var1, var2, "UNRAVEL", var3 + 22, var4 + 319, 83, 25, var10 && !charging(var0), in(var5.mouseX, var5.mouseY, var3 + 22, var4 + 319, 83, 25), -5727764
       );
-      boolean var12 = var8 && var6 != null && allowed(var0, false) && !charging(var0);
+      boolean var12 = var8 && var6 != null && !isSelectedMaxLevel(var0) && allowed(var0, false) && !charging(var0);
       attuneButton(var1, var2, var3 + 114, var4 + 319, 83, 25, var12, in(var5.mouseX, var5.mouseY, var3 + 114, var4 + 319, 83, 25), xp(var0, false));
       plaque(var1, var2, "INSCRIBED RUNES", var3 + 222, var4 + 49, 192);
       ArrayList var13 = new ArrayList(var9.entrySet());
