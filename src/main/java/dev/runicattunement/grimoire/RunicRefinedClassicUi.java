@@ -484,6 +484,7 @@ public final class RunicRefinedClassicUi {
    }
 
    public static boolean background(Object var0, class_332 var1, float var2, int var3, int var4) {
+      st(var0).pota$materialHover = null;
       if (!RunicGrimoireUi.active(var0)) {
          return false;
       }
@@ -910,7 +911,7 @@ public final class RunicRefinedClassicUi {
             fill(var1, var14, var15, 16, 16, -14341068);
             if (var13 instanceof class_1792 var16) {
                try {
-                  var1.method_51427(new class_1799(var16), var14, var15);
+                  pota$drawCostIcon(var1, new class_1799(var16), var14, var15, var0);
                } catch (Throwable var20) {
                   if (st(var0).failedSections.add("material-icon")) {
                      System.err.println("[Runic Classic Refined] Could not render a material item icon: " + var20);
@@ -1027,6 +1028,7 @@ public final class RunicRefinedClassicUi {
     * cannot be composited over its heading or description.
     */
    public static void renderLateInfo(Object screen, class_332 context) {
+      pota$renderCostTooltip(screen, context);
       if (!RunicGrimoireUi.active(screen) || !infoPopupOpen(screen)) return;
       context.method_51452();
       class_4587 matrices = context.method_51448();
@@ -1324,7 +1326,24 @@ public final class RunicRefinedClassicUi {
       }
    }
 
+   private static void pota$drawCostIcon(class_332 context, class_1799 stack, int x, int y, Object screen) {
+      context.method_51427(stack, x, y);
+      State state = st(screen);
+      if (inside(state.mouseX, state.mouseY, num(get(screen, "field_2776")) + x, num(get(screen, "field_2800")) + y, 16, 16)) {
+         state.pota$materialHover = stack.method_7964();
+      }
+   }
+
+   private static void pota$renderCostTooltip(Object screen, class_332 context) {
+      if (!RunicGrimoireUi.active(screen) || infoPopupOpen(screen)) return;
+      State state = st(screen);
+      if (state.pota$materialHover != null) {
+         context.method_51438(font(screen), state.pota$materialHover, state.mouseX, state.mouseY);
+      }
+   }
+
    private static final class State {
+      class_2561 pota$materialHover;
       int mouseX;
       int mouseY;
       int prevX = -9999;
